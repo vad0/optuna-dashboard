@@ -85,8 +85,11 @@ worse the expected objective is at the chosen point than at the true optimum.
 Where the first row comes from: the lowest of $n$ Gaussian noise values is about $\sigma\sqrt{2\ln n}$ below the
 mean, and around that level a noise value becomes $e$ times rarer with every further step of
 $b = \sigma/\sqrt{2\ln n}$. So the winner is a draw from the trials reweighted by
-$\exp\bigl(-(f(x)-f(x^*))/b\bigr)$. Near the optimum $f$ is a bowl with curvature $H$, the winner is normal around
-$x^*$ with covariance $b\,H^{-1}$, and its regret averages $(d/2)\,b$.
+
+$$\exp\left(-\frac{f(x)-f(x_0)}{b}\right),$$
+
+where $f$ is the expected objective and $x_0$ its optimum. Near the optimum $f$ is a bowl with curvature $H$, so the
+winner is normal around $x_0$ with covariance $b H^{-1}$, and its regret averages $\frac{d}{2} b$.
 
 With $d = 6$ and $\beta = 3$:
 
