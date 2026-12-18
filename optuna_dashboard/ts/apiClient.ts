@@ -17,6 +17,8 @@ export type APIMeta = {
   artifact_is_available: boolean
   llm_is_available: boolean
   plotlypy_is_available: boolean
+  gp_is_available?: boolean
+  gp_quantile_levels?: number[]
   allow_unsafe: boolean
   jupyterlab_extension_context?: {
     base_url: string
@@ -310,6 +312,11 @@ export abstract class APIClient {
     studyId: number,
     component_type: FeedbackComponentType
   ): Promise<void>
+  abstract getGpProfiles(
+    studyId: number,
+    quantile: number,
+    conditions: Optuna.ParamCondition[]
+  ): Promise<Optuna.GpProfiles>
   abstract getPlot(studyId: number, plotType: PlotType): Promise<PlotResponse>
   abstract callTrialFilterQuery(
     request: TrialFilterQueryRequest

@@ -28,6 +28,9 @@ dependencies = [
     "bottle>=0.13.0",
     "optuna>=3.6.0",
     "tomli; python_version<'3.11'",
+    # Added in this fork: what the Gaussian-process band of the slice plot needs.
+    "scikit-learn",
+    "scipy",
 ]
 dynamic = ["version"]
 
@@ -35,6 +38,11 @@ dynamic = ["version"]
 preferential = [
     "torch",
     "botorch",
+]
+# The Gaussian-process band of the slice plot.
+gp = [
+    "scikit-learn",
+    "scipy",
 ]
 # This field is referrenced by .readthedocs.yaml.
 docs = [

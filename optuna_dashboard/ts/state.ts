@@ -32,8 +32,28 @@ export const trialListDurationTimeUnitState = atom<"ms" | "s" | "min" | "h">(
   "ms"
 )
 
+// A condition as its form holds it: the bounds of a range are the text of their fields.
+export type ParamConditionInput =
+  | { kind: "range"; name: string; low: string; high: string }
+  | { kind: "choices"; name: string; values: string[] }
+
+// The conditions that narrow the trials of a study's plots, by study id. They are kept while the
+// user moves between the pages.
+export const paramConditionInputsState = atom<
+  Record<number, ParamConditionInput[]>
+>({})
+
 export const usePlotBackendRendering = () => {
   return useLocalStorage<boolean>("plotBackendRendering", false)
+}
+
+export const useSliceGpBand = () => {
+  return useLocalStorage<boolean>("sliceGpBand", false)
+}
+
+// The quantile of the expected objective that the slice plot's GP optimum is the best point of.
+export const useSliceGpOptimumQuantile = () => {
+  return useLocalStorage<number>("sliceGpOptimumQuantile", 0.5)
 }
 
 export const usePlotlyColorThemeState = () => {

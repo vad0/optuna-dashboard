@@ -29,6 +29,7 @@ import { Contour } from "./GraphContour"
 import { GraphRank } from "./GraphRank"
 import { GraphSlice } from "./GraphSlice"
 import { StudyNote } from "./Note"
+import { ParamConditionsForm, useConditionedStudy } from "./ParamConditionsForm"
 import { PreferentialAnalytics } from "./Preferential/PreferentialAnalytics"
 import { PreferentialHistory } from "./Preferential/PreferentialHistory"
 import { PreferentialTrials } from "./Preferential/PreferentialTrials"
@@ -77,6 +78,9 @@ export const StudyDetail: FC<{
       (!!isPreferential && page === "top"),
   })
 
+  // The plots of the analytics page take the trials that its condition parameters keep.
+  const conditionedStudy = useConditionedStudy(studyDetail)
+
   const title =
     studyName !== null ? `${studyName} (id=${studyId})` : `Study #${studyId}`
 
@@ -95,6 +99,12 @@ export const StudyDetail: FC<{
         component="div"
         sx={{ display: "flex", width: "100%", flexDirection: "column" }}
       >
+        {studyDetail !== null && (
+          <ParamConditionsForm
+            study={studyDetail}
+            numKeptTrials={conditionedStudy?.trials.length ?? 0}
+          />
+        )}
         <Typography
           variant="h5"
           sx={{
@@ -107,17 +117,17 @@ export const StudyDetail: FC<{
         </Typography>
         <Card sx={{ margin: theme.spacing(2) }}>
           <CardContent>
-            <GraphSlice study={studyDetail} />
+            <GraphSlice study={conditionedStudy} />
           </CardContent>
         </Card>
         <Card sx={{ margin: theme.spacing(2) }}>
           <CardContent>
-            <Contour study={studyDetail} />
+            <Contour study={conditionedStudy} />
           </CardContent>
         </Card>
         <Card sx={{ margin: theme.spacing(2) }}>
           <CardContent>
-            <GraphRank study={studyDetail} />
+            <GraphRank study={conditionedStudy} />
           </CardContent>
         </Card>
         <Typography
@@ -131,13 +141,13 @@ export const StudyDetail: FC<{
           Empirical Distribution of the Objective Value
         </Typography>
         <Grid container spacing={2} sx={{ padding: theme.spacing(2) }}>
-          {studyDetail !== null
-            ? studyDetail.directions.map((d, i) => (
+          {conditionedStudy !== null
+            ? conditionedStudy.directions.map((d, i) => (
                 <Grid item xs={6} key={i}>
                   <Card>
                     <CardContent>
                       <PlotEdf
-                        studies={[studyDetail]}
+                        studies={[conditionedStudy]}
                         objectiveId={i}
                         colorTheme={colorTheme}
                       />
@@ -172,7 +182,7 @@ export const StudyDetail: FC<{
               </MuiLink>
               .
             </Alert>
-            <GraphByLLM study={studyDetail} />
+            <GraphByLLM study={conditionedStudy} />
           </>
         )}
       </Box>

@@ -1,5 +1,12 @@
 # optuna-dashboard
 
+> **This fork** adds a Gaussian-process model of the study to the slice plot, with the model's optimum of a
+> chosen quantile, a fit per branch of conditional parameters, condition parameters for the plots, and
+> `gp_optimum(study, quantile)` in Python: a study's final parameters when the objective is noisy. See
+> [The GP optimum](docs/gp-optimum.md). It is based on upstream revision `d654b77d`, and the built frontend
+> (`optuna_dashboard/public/bundle.js`) is committed, so a checkout runs without Node. Everything below is
+> upstream's README.
+
 ![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)
 [![PyPI - Downloads](https://img.shields.io/pypi/dm/optuna-dashboard)](https://pypistats.org/packages/optuna-dashboard)
 [![Read the Docs](https://readthedocs.org/projects/optuna-dashboard/badge/?version=latest)](https://optuna-dashboard.readthedocs.io/en/latest/?badge=latest)

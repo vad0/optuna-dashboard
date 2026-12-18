@@ -6,7 +6,10 @@ venv/
 *.egg-info
 dist/
 build/
-optuna_dashboard/public/
+# This fork commits the production bundle, so that a checkout runs without Node.
+optuna_dashboard/public/*
+!optuna_dashboard/public/bundle.js
+!optuna_dashboard/public/bundle.js.LICENSE.txt
 jupyterlab/jupyterlab_optuna/vendor/
 uv.lock
 

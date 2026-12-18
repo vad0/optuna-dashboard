@@ -6,6 +6,7 @@ import functools
 import importlib
 import io
 from itertools import chain
+import json
 import logging
 import mimetypes
 import os
@@ -26,6 +27,7 @@ from optuna.study import StudyDirection
 from optuna.trial import FrozenTrial
 from optuna.trial import TrialState
 
+from . import _gp_profile
 from . import _note as note
 from ._bottle_util import BottleViewReturn
 from ._bottle_util import json_api_view
@@ -93,6 +95,7 @@ def create_app(
 ) -> Bottle:
     app = Bottle()
     app._inmemory_cache = InMemoryCache()
+    gp_profile_cache = _gp_profile.GPProfileCache()
 
     @app.hook("before_request")
     def remove_trailing_slashes_hook() -> None:
@@ -137,6 +140,8 @@ def create_app(
             "artifact_is_available": artifact_store is not None,
             "llm_is_available": llm_provider is not None,
             "plotlypy_is_available": importlib.util.find_spec("plotly") is not None,
+            "gp_is_available": _gp_profile.is_available(),
+            "gp_quantile_levels": list(_gp_profile.QUANTILES),
             "allow_unsafe": allow_unsafe,
         }
         if jupyterlab_extension_context is not None:
@@ -321,6 +326,44 @@ def create_app(
             logger.warning("Failed to calculate parameter importances: %s", e)
             response.status = 400  # Bad request
             return {"reason": "Failed to calculate parameter importances."}
+
+    @app.get("/api/studies/<study_id:int>/gp_profiles")
+    @json_api_view
+    def get_gp_profiles(study_id: int) -> dict[str, Any]:
+        if not _gp_profile.is_available():
+            response.status = 400  # Bad request
+            return {"reason": "GP profiles need scikit-learn and SciPy on the server."}
+        try:
+            directions = storage.get_study_directions(study_id)
+        except KeyError:
+            response.status = 404  # Study is not found
+            return {"reason": f"study_id={study_id} is not found"}
+        if len(directions) != 1:
+            response.status = 400  # Bad request
+            return {"reason": "GP profiles are available for single-objective studies only."}
+        # The quantile of the expected objective that the optimum is the best point of.
+        try:
+            quantile = float(request.params["quantile"])
+        except KeyError:
+            quantile = _gp_profile.DEFAULT_OPTIMUM_QUANTILE
+        except ValueError:
+            response.status = 400  # Bad parameter
+            return {"reason": "`quantile` should be a number."}
+        # The condition parameters of the page: the optimum and the profiles keep to them.
+        try:
+            conditions = _gp_profile.parse_conditions(
+                json.loads(request.query.getunicode("conditions") or "[]")
+            )
+        except ValueError as e:
+            response.status = 400  # Bad parameter
+            return {"reason": f"`conditions`: {e}"}
+
+        trials = get_trials(app._inmemory_cache, storage, study_id)
+        try:
+            return gp_profile_cache.get(study_id, trials, directions[0], quantile, conditions)
+        except ValueError as e:
+            response.status = 400  # Bad request
+            return {"reason": str(e)}
 
     @app.get("/api/studies/<study_id:int>/plot/<plot_type>")
     @json_api_view

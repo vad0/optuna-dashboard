@@ -53,6 +53,19 @@ export const usePlotlyPyIsAvailable = (): boolean => {
   return data?.plotlypy_is_available ?? false
 }
 
+export const useGpIsAvailable = (): boolean => {
+  const { data } = useAPIMeta()
+  return data?.gp_is_available ?? false
+}
+
+const NO_LEVELS: number[] = []
+
+// The quantiles of the expected objective that the server finds the GP optimum of.
+export const useGpQuantileLevels = (): number[] => {
+  const { data } = useAPIMeta()
+  return data?.gp_quantile_levels ?? NO_LEVELS
+}
+
 export const useAllowUnsafe = (): boolean => {
   const { data } = useAPIMeta()
   return data?.allow_unsafe ?? false

@@ -27,6 +27,12 @@ export {
   getIsDominated,
 } from "./utils/trialFilter"
 export { useMergedUnionSearchSpace } from "./utils/searchSpace"
+export { filterTrialsByParamConditions } from "./utils/paramConditions"
+export type {
+  ParamCondition,
+  ParamChoicesCondition,
+  ParamRangeCondition,
+} from "./utils/paramConditions"
 export { makeHovertext, getAxisInfo } from "./utils/graph"
 export type { AxisInfo } from "./utils/graph"
 export type { GraphComponentState } from "./types"

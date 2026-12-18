@@ -298,6 +298,21 @@ export class FetchAPIClient extends APIClient {
     return data.param_importances
   }
 
+  getGpProfiles = async (
+    studyId: number,
+    quantile: number,
+    conditions: Optuna.ParamCondition[]
+  ): Promise<Optuna.GpProfiles> => {
+    const query = new URLSearchParams({ quantile: String(quantile) })
+    if (conditions.length > 0) {
+      query.set("conditions", JSON.stringify(conditions))
+    }
+    const res = await fetch(
+      `${this.baseURL}/api/studies/${studyId}/gp_profiles?${query}`
+    )
+    return this.handleResponse<Optuna.GpProfiles>(res)
+  }
+
   reportPreference = async (
     studyId: number,
     candidates: number[],

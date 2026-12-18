@@ -244,6 +244,19 @@ export class JupyterlabAPIClient extends APIClient {
     ).then((res) => {
       return res.param_importances
     })
+  getGpProfiles = (
+    studyId: number,
+    quantile: number,
+    conditions: Optuna.ParamCondition[]
+  ): Promise<Optuna.GpProfiles> => {
+    const query = new URLSearchParams({ quantile: String(quantile) })
+    if (conditions.length > 0) {
+      query.set("conditions", JSON.stringify(conditions))
+    }
+    return requestAPI<Optuna.GpProfiles>(
+      `/api/studies/${studyId}/gp_profiles?${query}`
+    )
+  }
   reportPreference = (
     studyId: number,
     candidates: number[],
